@@ -1,3 +1,6 @@
+/**
+ * npm i readline
+ */
 import dotenv from 'dotenv';
 import { ChatGroq } from "@langchain/groq"
 import readline from "readline/promises"
@@ -21,6 +24,10 @@ while (true) {
 
     const userInput = await rl.question("Please enter your message: ")
 
+    if (userInput == "/bye") {
+        break;
+    }
+
     messages.push({ role: "user", content: userInput })
 
     const response = await model.invoke(messages)
@@ -29,3 +36,5 @@ while (true) {
 
     console.log(response.content)
 }
+
+rl.close()
