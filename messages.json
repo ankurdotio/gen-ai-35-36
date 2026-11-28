@@ -1,0 +1,26 @@
+[
+    {
+        "role": "user",
+        "content": "Capital of INDIA ?"
+    },
+    {
+        "role": "assistant",
+        "content": "The capital of India is **New Delhi**."
+    },
+    {
+        "role": "user",
+        "content": "Capital of USA ?"
+    },
+    {
+        "role": "assistant",
+        "content": "The capital of the United States is **Washington, D.C.** (District of Columbia)."
+    },
+    {
+        "role": "user",
+        "content": "What was my first message ?"
+    },
+    {
+        "role": "assistant",
+        "content": "Your first message was: \"Capital of INDIA ?\""
+    }
+]
