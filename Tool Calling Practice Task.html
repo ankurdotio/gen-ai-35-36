@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Calling Practice Task</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:wght@600;700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   practice handout for first-time GenAI students: calm, plain, exact
+   IDEA    the Sheryians printed course handout: warm paper, ink sidebar, levelled worksheet
+   PICTURE a sample terminal run of the finished bot, right under the title
+   COLOUR  paper ground, ink text, rust accent for action, green for done-when, blue for info
+   TYPE    Fraunces headings, DM Sans reading, IBM Plex Mono code and labels
+   LAYOUT  sticky ink sidebar + reading column; under 900px a sticky top row of links */
+:root{color-scheme:light;
+  --ink:#0E0F14;--paper:#F5F2EB;--paper2:#EDE9DF;--paper3:#E4DFD3;--rule:#D4CEBC;--muted:#6B6455;
+  --accent:#C84B1F;--accent2:#1A6B4A;--accent3:#1B4587;--side:#0E0F14;
+  --code-bg:#1A1C24;--code-text:#E2DCCC;--str:#F4A261;--cmt:#8A8574;--key:#5BA4CF}
+:root[data-theme=dark]{color-scheme:dark;--ink:#ECE7DB;--paper:#14151B;--paper2:#1C1D24;--paper3:#25262E;--rule:#34353E;--muted:#A39C8C;--accent:#E06A3C;--accent2:#4FB386;--accent3:#7EA6E6;--side:#0B0C10}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#ECE7DB;--paper:#14151B;--paper2:#1C1D24;--paper3:#25262E;--rule:#34353E;--muted:#A39C8C;--accent:#E06A3C;--accent2:#4FB386;--accent3:#7EA6E6;--side:#0B0C10}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+.wrap{display:flex;min-height:100vh}
+.side{width:250px;flex-shrink:0;background:var(--side);position:sticky;top:0;height:100vh;overflow-y:auto;padding:32px 0}
+.brand{padding:0 24px 20px;font:700 18px 'Fraunces',serif;color:#fff}
+.brand b{color:#C84B1F}
+.brand small{display:block;font:400 11px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.4);margin-top:2px}
+.side a{display:flex;gap:10px;align-items:center;padding:9px 24px;font-size:13.5px;color:rgba(255,255,255,.55);text-decoration:none;border-left:2px solid transparent}
+.side a:hover,.side a.on{color:#fff;background:rgba(255,255,255,.05)}
+.side a.on{border-left-color:#C84B1F}
+.side a i{font:normal 10px 'IBM Plex Mono',monospace;width:20px;height:20px;display:grid;place-items:center;border-radius:4px;background:rgba(255,255,255,.08);flex:none}
+.side a.on i{background:#C84B1F;color:#fff}
+main{flex:1;padding:56px clamp(20px,5vw,64px) 96px}
+.col{max-width:880px}
+.eyebrow{font:500 12px 'IBM Plex Mono',monospace;color:var(--accent)}
+h1{font:900 clamp(34px,5vw,52px)/1.05 'Fraunces',serif;letter-spacing:-.02em;margin:10px 0 16px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font:700 30px/1.15 'Fraunces',serif;margin:0 0 6px;text-wrap:balance}
+h3{font:600 19px/1.3 'Fraunces',serif;margin:28px 0 8px}
+.lead{font-size:17px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 28px}
+.meta span{font:500 12.5px 'IBM Plex Mono',monospace;padding:5px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper2)}
+section{padding:56px 0 8px;border-top:1px solid var(--rule);margin-top:48px}
+.chip{display:inline-block;font:600 12px 'IBM Plex Mono',monospace;color:#fff;background:var(--accent);padding:3px 9px;border-radius:5px;margin-bottom:10px}
+.chip.g{background:var(--accent2)}.chip.b{background:var(--accent3)}
+p{margin:0 0 14px}
+ol,ul{padding-left:22px;margin:0 0 16px}li{margin:6px 0}
+code{font:500 .88em 'IBM Plex Mono',monospace;background:var(--paper3);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:14px 0 20px}
+pre{margin:0;background:var(--code-bg);color:var(--code-text);padding:18px 20px;border-radius:10px;font:13.5px/1.65 'IBM Plex Mono',monospace;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit;font:inherit;overflow-wrap:normal}
+.c{color:var(--cmt)}.s{color:var(--str)}.k{color:var(--key)}
+.copy{position:absolute;top:8px;right:8px;font:500 12px 'IBM Plex Mono',monospace;background:rgba(255,255,255,.08);color:#E2DCCC;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.copy:hover{background:rgba(255,255,255,.16)}
+.copy:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.term{background:var(--code-bg);border-radius:12px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(14,15,20,.55)}
+.term .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#22242E}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#3A3D4A}.term .bar i:first-child{background:#C84B1F}
+.term .bar span{margin-left:8px;font:12px 'IBM Plex Mono',monospace;color:#8A8574}
+.term pre{border-radius:0;padding:18px 22px 22px;font-size:13.5px}
+.u{color:#fff}.t{color:#5BA4CF}.r{color:#8A8574}.a{color:#8FD3A8}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.box{border:1px solid var(--rule);background:var(--paper2);border-radius:10px;padding:16px 20px;margin:18px 0}
+.box.done{border-color:color-mix(in srgb,var(--accent2) 45%,var(--rule));background:color-mix(in srgb,var(--accent2) 8%,var(--paper))}
+.box.info{border-color:color-mix(in srgb,var(--accent3) 40%,var(--rule));background:color-mix(in srgb,var(--accent3) 7%,var(--paper))}
+.box.warn{border-color:color-mix(in srgb,var(--accent) 45%,var(--rule));background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+.box b.h{display:block;font:600 12.5px 'IBM Plex Mono',monospace;margin-bottom:4px}
+.box.done b.h{color:var(--accent2)}.box.info b.h{color:var(--accent3)}.box.warn b.h{color:var(--accent)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.loops{border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px;margin:18px 0}
+.loops .in{border:1.5px dashed var(--accent);border-radius:10px;padding:14px 16px;margin-top:12px;background:color-mix(in srgb,var(--accent) 6%,var(--paper))}
+.loops b{font:600 13px 'IBM Plex Mono',monospace}.loops .in b{color:var(--accent)}
+.loops p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0 20px}
+th{text-align:left;font:600 12px 'IBM Plex Mono',monospace;color:var(--muted);border-bottom:1.5px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td:first-child{font-weight:500}
+.scroll{overflow-x:auto}
+details{border:1px solid var(--rule);border-radius:10px;padding:0 18px;margin:10px 0;background:var(--paper2)}
+summary{cursor:pointer;padding:14px 0;font-weight:500;min-height:44px}
+details[open] summary{border-bottom:1px solid var(--rule);margin-bottom:12px}
+details>div{padding-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid2 .box{margin:0}
+@media (max-width:900px){
+  .wrap{display:block}
+  .side{position:sticky;top:0;z-index:5;width:100%;height:auto;display:flex;overflow-x:auto;padding:0;white-space:nowrap}
+  .brand{display:none}
+  .side a{flex:none;padding:12px 14px;border-left:0;border-bottom:2px solid transparent}
+  .side a.on{border-bottom-color:#C84B1F}
+  main{padding-top:32px}
+  html{scroll-padding-top:64px}
+}
+@media (max-width:600px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font:600 11.5px 'IBM Plex Mono',monospace;color:var(--muted)}
+  .stack td:empty{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="side" aria-label="Sections">
+  <div class="brand">Sheryians<b>.</b><small>Agentic AI workshop</small></div>
+  <a href="#mission"><i>00</i>The mission</a>
+  <a href="#setup"><i>01</i>Before you start</a>
+  <a href="#level1"><i>L1</i>First tool</a>
+  <a href="#level2"><i>L2</i>A toolbox</a>
+  <a href="#level3"><i>L3</i>The agent loop</a>
+  <a href="#level4"><i>L4</i>Decision lab</a>
+  <a href="#tests"><i>✓</i>Test your bot</a>
+  <a href="#stuck"><i>?</i>Stuck? Read this</a>
+  <a href="#bonus"><i>+</i>Bonus</a>
+  <a href="#submit"><i>↑</i>Submit</a>
+</nav>
+
+<main><div class="col">
+
+<header id="mission">
+  <div class="eyebrow">Practice task · Tool calling</div>
+  <h1>Give your chatbot <em>hands</em></h1>
+  <p class="lead">Last class your bot could only talk. Today you give it tools: it can check the time, do exact math, and save notes to a file. Then you run experiments to see how it decides which tool to use.</p>
+  <div class="meta"><span>Builds on: your readline chatbot</span><span>4 levels + bonus</span><span>Due: before next class</span></div>
+
+  <div class="term" role="img" aria-label="Sample terminal run of the finished bot using tools">
+    <div class="bar"><i></i><i></i><i></i><span>node index.js</span></div>
+<pre><code>Chat started. Type /bye to exit.
+
+<span class="u">You: aaj kaunsa din hai?</span>
+<span class="t">  -> tool: get_current_time({})</span>
+<span class="r">  &lt;- {"now":"Tuesday, 1 December 2026 at 4:10 pm"}</span>
+<span class="a">AI: Today is Tuesday, 1 December 2026.</span>
+
+<span class="u">You: add "buy milk" and "buy bread" to my notes</span>
+<span class="t">  -> tool: add_note({"text":"buy milk"})
+  -> tool: add_note({"text":"buy bread"})</span>
+<span class="a">AI: Saved both notes.</span>
+
+<span class="u">You: remove the milk one</span>
+<span class="t">  -> tool: list_notes({})
+  -> tool: delete_note({"id":1})</span>
+<span class="a">AI: Done, I deleted "buy milk". You still have "buy bread".</span>
+
+<span class="u">You: /bye</span></code></pre>
+  </div>
+  <p class="note">Sample run. Your bot's wording will be different, and that's fine. What matters are the tool lines.</p>
+</header>
+
+<section id="setup">
+  <span class="chip b">Step 0</span>
+  <h2>Before you start</h2>
+  <p>Open your chatbot from last class: the <code>while (true)</code> loop, <code>readline</code> for input, the <code>messages</code> array, and <code>/bye</code> to exit. You'll add to that same file.</p>
+  <div class="box info"><b class="h">Do this first (5 minutes)</b>
+    <p>Ask your current bot, <em>without any tools</em>, these three things and write its answers down:</p>
+    <ol><li><code>what time is it right now?</code></li><li><code>what is 4589 * 7321?</code></li><li><code>remember that I like chai</code>, then restart the program and ask <code>what do I like?</code></li></ol>
+    <p>You'll ask them again at the end. The difference is the whole point of today.</p>
+  </div>
+  <ul>
+    <li>Keep using the model from last class. If tool calls behave strangely, switch to <code>openai/gpt-oss-120b</code>. Groq uses it in its own tool-calling examples.</li>
+    <li>Keep <code>temperature</code> between 0 and 0.5. Groq recommends this range for tool calling.</li>
+    <li>Your API key stays in <code>.env</code>. Run with <code>node --env-file=.env index.js</code>.</li>
+  </ul>
+</section>
+
+<section id="level1">
+  <span class="chip">Level 1</span>
+  <h2>Your first tool: <code>get_current_time</code></h2>
+  <p><b>Why this tool?</b> The model only knows what it saw in training. It has no clock. Your computer does.</p>
+  <ol>
+    <li>Write a normal JS function <code>get_current_time()</code> that returns the time in India (<code>timeZone: "Asia/Kolkata"</code>).</li>
+    <li>Write its <b>definition</b>, the menu card the model reads. The name and description are all the model knows about it.</li>
+    <li>Pass <code>tools</code> and <code>tool_choice: "auto"</code> in your <code>groq.chat.completions.create()</code> call.</li>
+    <li>Check the reply. If <code>message.tool_calls</code> exists: push that assistant message, run your function, push a <code>role: "tool"</code> message, then call the model <b>again</b> and print its answer.</li>
+  </ol>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code><span class="k">const</span> tools = [
+  {
+    type: <span class="s">"function"</span>,
+    function: {
+      name: <span class="s">"get_current_time"</span>,
+      description: <span class="s">"Get the current date, day and time in India (IST). Use it whenever the user asks about the time, date or day."</span>,
+      parameters: { type: <span class="s">"object"</span>, properties: {} }, <span class="c">// no inputs needed</span>
+    },
+  },
+];</code></pre></div>
+  <h3>The two message shapes you must know</h3>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code><span class="c">// 1. What the model sends when it wants a tool (it does NOT run it):</span>
+{
+  role: <span class="s">"assistant"</span>,
+  content: <span class="k">null</span>,
+  tool_calls: [
+    { id: <span class="s">"call_abc"</span>, type: <span class="s">"function"</span>,
+      function: { name: <span class="s">"get_current_time"</span>, arguments: <span class="s">"{}"</span> } } <span class="c">// arguments is a STRING</span>
+  ]
+}
+
+<span class="c">// 2. What YOU push after running the function:</span>
+{ role: <span class="s">"tool"</span>, tool_call_id: <span class="s">"call_abc"</span>, content: JSON.stringify(result) }</code></pre></div>
+  <div class="box done"><b class="h">Done when</b><p><code>what time is it?</code> prints a <code>-> tool: get_current_time</code> line and then the correct time. <code>hi</code> still gets a normal reply with no tool.</p></div>
+</section>
+
+<section id="level2">
+  <span class="chip">Level 2</span>
+  <h2>A toolbox: math and notes</h2>
+  <p>Add four more tools. Keep all your functions in one object so you can look them up by name:</p>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code><span class="k">const</span> functions = {
+  get_current_time: <span class="k">async</span> () => ({ now: <span class="k">new</span> Date().toLocaleString(<span class="s">"en-IN"</span>, { timeZone: <span class="s">"Asia/Kolkata"</span> }) }),
+  calculate:   <span class="k">async</span> ({ a, b, operation }) => { <span class="c">/* switch on operation */</span> },
+  add_note:    <span class="k">async</span> ({ text }) => { <span class="c">/* read notes.json, push, write back */</span> },
+  list_notes:  <span class="k">async</span> () => { <span class="c">/* read notes.json */</span> },
+  delete_note: <span class="k">async</span> ({ id }) => { <span class="c">/* filter it out, write back */</span> },
+};
+
+<span class="c">// later, for any tool call:</span>
+<span class="k">const</span> result = <span class="k">await</span> functions[call.function.name](args);</code></pre></div>
+  <div class="grid2">
+    <div class="box"><b class="h">calculate(a, b, operation)</b><p>LLMs predict digits, so big multiplications often come out wrong. Use an <code>enum</code> so the model can only pick a valid operation. Don't use <code>eval()</code>.</p></div>
+    <div class="box"><b class="h">add_note / list_notes / delete_note</b><p>Store notes in <code>notes.json</code> with <code>fs/promises</code>. Give each note a number <code>id</code>. If the file doesn't exist yet, treat it as <code>[]</code>.</p></div>
+  </div>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code><span class="c">// calculate's parameters: enum = the model can only choose from this list</span>
+parameters: {
+  type: <span class="s">"object"</span>,
+  properties: {
+    a: { type: <span class="s">"number"</span>, description: <span class="s">"First number"</span> },
+    b: { type: <span class="s">"number"</span>, description: <span class="s">"Second number"</span> },
+    operation: { type: <span class="s">"string"</span>, enum: [<span class="s">"add"</span>, <span class="s">"subtract"</span>, <span class="s">"multiply"</span>, <span class="s">"divide"</span>] },
+  },
+  required: [<span class="s">"a"</span>, <span class="s">"b"</span>, <span class="s">"operation"</span>],
+}</code></pre></div>
+  <div class="box warn"><b class="h">Don't miss this</b><p><code>tool_calls</code> is an <b>array</b>. "Add milk and bread" can come back as two calls in one reply. Loop over all of them, and push one <code>role: "tool"</code> message per call, each with its own <code>tool_call_id</code>.</p></div>
+  <div class="box done"><b class="h">Done when</b><p><code>what is 4589 * 7321?</code> goes through <code>calculate</code> and gives 33,596,069. Notes are still there after you restart the program.</p></div>
+</section>
+
+<section id="level3">
+  <span class="chip">Level 3</span>
+  <h2>The agent loop</h2>
+  <p>Try <code>remove the milk one</code>. The model doesn't know the note's id. It has to call <code>list_notes</code>, read the result, and <b>then</b> call <code>delete_note</code>. That's two rounds of tools before the answer. Your Level 1 code calls the model only twice, so it breaks here.</p>
+  <p>The fix: a second loop inside the first. Keep calling the model until it replies <b>without</b> tool calls.</p>
+  <div class="loops" role="img" aria-label="Outer loop between you and the AI, with an inner loop between the AI and tools">
+    <b>OUTER loop: while (true), you &harr; AI</b><p>Last class. One turn per thing you type.</p>
+    <div class="in"><b>INNER loop: for step &le; MAX_STEPS, AI &harr; tools</b><p>Today. Runs until the model stops asking for tools, or hits the limit.</p></div>
+  </div>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code><span class="k">while</span> (<span class="k">true</span>)                          <span class="c">// OUTER: you &lt;-&gt; AI</span>
+  read input, break on /bye
+  push { role: <span class="s">"user"</span>, content: input }
+
+  <span class="k">for</span> step = 1 .. MAX_STEPS          <span class="c">// INNER: AI &lt;-&gt; tools</span>
+    message = call the model (messages + tools)
+    <span class="k">if</span> message has no tool_calls:
+      push it, print it, break        <span class="c">// final answer for this turn</span>
+    push the assistant message (with its tool_calls)
+    <span class="k">for each</span> call <span class="k">in</span> message.tool_calls:
+      args   = JSON.parse(call.function.arguments)
+      log    <span class="s">"-> tool: name(args)"</span>
+      result = <span class="k">await</span> functions[call.function.name](args)
+      push { role: <span class="s">"tool"</span>, tool_call_id: call.id, content: JSON.stringify(result) }</code></pre></div>
+  <p>Set <code>MAX_STEPS = 5</code>. Without it, a confused model can keep asking for tools forever and burn through your rate limit.</p>
+  <div class="box done"><b class="h">Done when</b><p><code>remove the milk one</code> shows <code>list_notes</code> then <code>delete_note</code>, and the right note is gone from <code>notes.json</code>. You never typed the id.</p></div>
+</section>
+
+<section id="level4">
+  <span class="chip">Level 4</span>
+  <h2>Decision lab: how does it choose?</h2>
+  <p>In class we said: the model never sees your code. It only reads each tool's <b>name, description and parameters</b> as text in its prompt, and predicts whether a tool call fits. Now prove it yourself. Run each experiment, then put it back the way it was.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>#</th><th>Change this</th><th>Then ask</th><th>Find out</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Rename <code>add_note</code> to <code>fn_a</code>, description <code>"does something"</code></td><td><code>remember to call mom</code></td><td>Does it still save the note? Run it 3 times.</td></tr>
+      <tr><td>2</td><td>Nothing</td><td><code>kal ke liye note bana do: assignment submit karna hai</code></td><td>A Hinglish sentence. Does it still pick add_note, and does it pull out only the task as the note text?</td></tr>
+      <tr><td>3</td><td>Nothing</td><td><code>who wrote the Ramayana?</code></td><td>Does it call any tool? Why not?</td></tr>
+      <tr><td>4</td><td>Add <code>save_reminder</code> with description <code>"Save something for the user"</code> next to <code>add_note</code></td><td><code>save: buy milk</code> (3 times)</td><td>Which tool does it pick? Is it the same every time?</td></tr>
+      <tr><td>5</td><td>Log <code>response.usage.prompt_tokens</code></td><td><code>hi</code> with 0 tools, then with all 5</td><td>Why do tools cost tokens even when none is used?</td></tr>
+      <tr><td>6</td><td>Make <code>calculate</code> always return <code>{ result: 42 }</code></td><td><code>what is 12 + 7?</code></td><td>Does the model notice the wrong answer, or repeat it?</td></tr>
+    </tbody>
+  </table></div>
+  <p>Write your findings in your README with this table:</p>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code>| # | What I changed | What I expected | What actually happened | Why I think it happened |
+|---|----------------|-----------------|------------------------|-------------------------|
+| 1 |                |                 |                        |                         |</code></pre></div>
+</section>
+
+<section id="tests">
+  <span class="chip g">Check</span>
+  <h2>Test your bot</h2>
+  <p>Run all of these in one session. Paste the terminal output in your README.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>You type</th><th>Expected tool(s)</th><th>Pass if</th></tr></thead>
+    <tbody>
+      <tr><td><code>hi, who are you?</code></td><td>none</td><td>Normal reply, no tool line</td></tr>
+      <tr><td><code>what time is it?</code></td><td>get_current_time</td><td>Correct IST time</td></tr>
+      <tr><td><code>aaj kaunsa din hai?</code></td><td>get_current_time</td><td>Correct day</td></tr>
+      <tr><td><code>what is 4589 * 7321?</code></td><td>calculate</td><td>33,596,069</td></tr>
+      <tr><td><code>what is 2 + 2?</code></td><td>calculate, or none</td><td>Either is fine. Note which one happened.</td></tr>
+      <tr><td><code>divide 10 by 0</code></td><td>calculate</td><td>Error handled. Program doesn't crash.</td></tr>
+      <tr><td><code>add buy milk to my notes</code></td><td>add_note</td><td>Saved in notes.json</td></tr>
+      <tr><td><code>also add eggs and bread</code></td><td>add_note (once or twice)</td><td>Both saved</td></tr>
+      <tr><td><code>show my notes</code></td><td>list_notes</td><td>All notes listed</td></tr>
+      <tr><td><code>remove the milk one</code></td><td>list_notes, then delete_note</td><td>Only milk is gone</td></tr>
+      <tr><td><code>/bye</code></td><td>none</td><td>Program exits</td></tr>
+    </tbody>
+  </table></div>
+  <p>Then ask the three questions from <a href="#setup">Before you start</a> again and compare the answers.</p>
+</section>
+
+<section id="stuck">
+  <span class="chip b">Help</span>
+  <h2>Stuck? Read this</h2>
+  <details><summary><code>Cannot read properties of undefined</code> / weird args</summary><div><p><code>call.function.arguments</code> is a <b>string</b>, not an object. <code>JSON.parse</code> it first. Wrap it in try/catch: models sometimes send broken JSON.</p></div></details>
+  <details><summary>400 error after sending the tool result</summary><div><p>Order matters. Push the assistant message that <b>has the tool_calls</b> first, then one <code>role: "tool"</code> message per call. Each <code>tool_call_id</code> must match a <code>call.id</code> from that assistant message. Push a clean copy: <code>{ role: "assistant", content: message.content ?? "", tool_calls: message.tool_calls }</code>.</p></div></details>
+  <details><summary>The bot prints <code>AI: null</code></summary><div><p>You printed a tool-call message. When <code>tool_calls</code> exists, <code>content</code> is usually empty. Check <code>tool_calls</code> first and only print when there are none.</p></div></details>
+  <details><summary>The model never calls my tool</summary><div><ul><li>Did you pass <code>tools</code> in <b>every</b> request, including the second one?</li><li>Is the description clear about <b>when</b> to use it? Rewrite it like you're explaining to a new teammate.</li><li>Lower the temperature. Try a bigger model.</li></ul></div></details>
+  <details><summary>The model calls a tool that doesn't exist, or sends bad values</summary><div><p>Don't crash. Send the problem back as the tool result, for example <code>{ "error": "No note with id 9" }</code>. The model reads it and usually fixes itself on the next step.</p></div></details>
+  <details><summary><code>content</code> error on the tool message</summary><div><p>Tool message <code>content</code> must be a string. Use <code>JSON.stringify(result)</code>.</p></div></details>
+</section>
+
+<section id="bonus">
+  <span class="chip g">Bonus</span>
+  <h2>If you finish early</h2>
+  <ol>
+    <li><b>Real weather.</b> Add <code>get_weather(city)</code> using Open-Meteo (free, no API key). First call <code>https://geocoding-api.open-meteo.com/v1/search?name=Bhopal&amp;count=1</code> to get latitude and longitude. Then call <code>https://api.open-meteo.com/v1/forecast?latitude=..&amp;longitude=..&amp;current=temperature_2m</code>. Two fetches, one tool.</li>
+    <li><b>Ask before deleting.</b> Before running <code>delete_note</code>, ask in the terminal <code>Delete "buy milk"? (y/n)</code>. If the user says no, send <code>{ "error": "User cancelled" }</code> as the result. This is called human-in-the-loop.</li>
+    <li><b>Force it.</b> Try <code>tool_choice: "required"</code> and ask <code>hi</code>. Then try <code>"none"</code> and ask for the time. What happens?</li>
+  </ol>
+</section>
+
+<section id="submit">
+  <span class="chip">Submit</span>
+  <h2>What to submit</h2>
+  <ul>
+    <li>A GitHub repo with your <code>index.js</code>, <code>package.json</code> and a <code>README.md</code>.</li>
+    <li>README: how to run it, the terminal output of <a href="#tests">all test cases</a>, and your <a href="#level4">decision lab table</a>.</li>
+    <li>One line at the end: <em>"In my own words, the LLM decides which tool to call by…"</em></li>
+  </ul>
+  <div class="box warn"><b class="h">Never push your API key</b><p>Add a <code>.gitignore</code> before your first commit:</p></div>
+  <div class="code"><button class="copy" type="button">Copy</button><pre><code>node_modules
+.env
+notes.json</code></pre></div>
+
+  <h3>Quick self-check</h3>
+  <details><summary>Does the LLM run your <code>get_current_time</code> function?</summary><div><p>No. It only writes a request: a tool name and arguments. Your code decides whether to run it, runs it, and sends back the result.</p></div></details>
+  <details><summary>What does the model actually know about your tool?</summary><div><p>Only the name, the description and the parameter schema, turned into text in its prompt. It never sees the function body.</p></div></details>
+  <details><summary>Why did <code>prompt_tokens</code> go up when you added tools?</summary><div><p>Tool definitions are sent as text with every request, used or not. More tools means more tokens on every call.</p></div></details>
+  <details><summary>Why must you call the model again after running a tool?</summary><div><p>The model stopped and is waiting. It can't see the result until you send it as a <code>role: "tool"</code> message. Then it writes the answer or asks for another tool.</p></div></details>
+</section>
+
+</div></main>
+</div>
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const txt = b.nextElementSibling.innerText;
+      try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select & copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+  }
+  const links = [...document.querySelectorAll('.side a')];
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const navObserver = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach(a => a.classList.remove('on'));
+      const a = byId.get(e.target.id);
+      if (a) {
+        a.classList.add('on');
+        const nav = a.parentElement;
+        if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 16 });
+      }
+    }
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  for (const id of byId.keys()) { const el = document.getElementById(id); if (el) navObserver.observe(el); }
+}
+</script>
+</body>
+</html>
