@@ -1,5 +1,5 @@
 import { ChatGroq } from "@langchain/groq"
-import { createAgent } from "langchain"
+import { createAgent,AIMessageChunk } from "langchain"
 import { createEvent, listEvents } from "./tools.js"
 import dotenv from "dotenv"
 
@@ -20,7 +20,7 @@ const stream = await agent.stream(
         messages: [
             {
                 role: "user",
-                content: "Write an essay on INDIA."
+                content: "Create an event on 5th feb 2027 for the wordpress INDIA and conference"
             }
         ]
     },
@@ -30,5 +30,8 @@ const stream = await agent.stream(
 )
 
 for await (const [ token, metadata ] of stream) {
-    process.stdout.write(token.content)
+    if(token instanceof AIMessageChunk) {
+        process.stdout.write(token.content)
+        // console.log(token)
+    }
 }
