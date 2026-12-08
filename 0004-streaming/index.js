@@ -1,5 +1,5 @@
 import { ChatGroq } from "@langchain/groq"
-import { createAgent,AIMessageChunk } from "langchain"
+import { createAgent, AIMessageChunk } from "langchain"
 import { createEvent, listEvents } from "./tools.js"
 import dotenv from "dotenv"
 
@@ -25,13 +25,17 @@ const stream = await agent.stream(
         ]
     },
     {
-        streamMode: "messages"
+        streamMode: [ "messages", "values" ]
     }
 )
 
-for await (const [ token, metadata ] of stream) {
-    if(token instanceof AIMessageChunk) {
-        process.stdout.write(token.content)
-        // console.log(token)
+for await (const [ streamMode, chunk ] of stream) {
+    if (streamMode === "messages") {
+        process.stdout.write(chunk[ 0 ].content)
+    }
+
+    if (streamMode === "values") {
+        console.log("[Values]")
+        console.log(chunk)
     }
 }
