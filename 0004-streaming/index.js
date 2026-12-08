@@ -1,7 +1,14 @@
 import { ChatGroq } from "@langchain/groq"
-import { createAgent, AIMessageChunk } from "langchain"
+import { createAgent, AIMessageChunk, HumanMessage } from "langchain"
 import { createEvent, listEvents } from "./tools.js"
 import dotenv from "dotenv"
+import readline from "readline/promises"
+
+
+const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+})
 
 dotenv.config()
 
@@ -15,27 +22,39 @@ const agent = createAgent({
     tools: [ createEvent, listEvents ]
 })
 
-const stream = await agent.stream(
-    {
-        messages: [
-            {
-                role: "user",
-                content: "Create an event on 5th feb 2027 for the wordpress INDIA and conference"
-            }
-        ]
-    },
-    {
-        streamMode: [ "messages", "values" ]
-    }
-)
+let messages = []
 
-for await (const [ streamMode, chunk ] of stream) {
-    if (streamMode === "messages") {
-        process.stdout.write(chunk[ 0 ].content)
-    }
 
-    if (streamMode === "values") {
-        console.log("[Values]")
-        console.log(chunk)
+
+while (true) {
+
+    const userInput = await rl.question("You: ")
+
+    // messages.push({
+    //     role: "user",
+    //     content: userInput
+    // })
+
+    messages.push(new HumanMessage(userInput))
+
+    const stream = await agent.stream(
+        {
+            messages: messages
+        },
+        {
+            streamMode: [ "messages", "values" ]
+        }
+    )
+
+    for await (const [ streamMode, chunk ] of stream) {
+        if (streamMode === "messages") {
+            const [ token, metadata ] = chunk
+            if (token instanceof AIMessageChunk)
+                process.stdout.write(token.content)
+        }
+
+        if (streamMode === "values") {
+            messages = chunk.messages
+        }
     }
 }
