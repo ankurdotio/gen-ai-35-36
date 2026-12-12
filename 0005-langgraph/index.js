@@ -21,10 +21,17 @@ async function llmNode(state) {
     return state
 }
 
+async function secondNode(state) {
+    return state
+}
+
+
 const graph = new StateGraph(stateSchema)
     .addNode("LLM", llmNode)
+    .addNode("Second", secondNode)
     .addEdge("__start__", "LLM")
-    .addEdge("LLM", "__end__")
+    .addEdge("LLM", "Second")
+    .addEdge("Second", "LLM")
     .compile()
 
 
@@ -33,6 +40,8 @@ const result = await graph.invoke({
     messages: [
         new HumanMessage("Hello")
     ]
+}, {
+    recursionLimit: 100
 })
 
 console.log(result)
