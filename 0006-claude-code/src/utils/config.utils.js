@@ -3,6 +3,7 @@ import { CONFIG_DIR_PATH, CONFIG_FILE_PATH } from "./constant.utils.js"
 import axios from "axios"
 import rl from "./rl.utils.js"
 
+
 export async function ensureConfigFile() {
 
     try {
@@ -26,7 +27,7 @@ export async function readConfigFile() {
 
 async function checkApiKey(apiKey) {
     try {
-        const response = await axios.get("https://api.cohere.com/v1/models", {
+        await axios.get("https://api.cohere.com/v1/models", {
             headers: {
                 "Authorization": `Bearer ${apiKey}`
             }

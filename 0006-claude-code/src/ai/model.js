@@ -1,4 +1,5 @@
 import { ChatOpenAI } from "@langchain/openai"
+import { readFileTool } from "./tool.js"
 
 
 function createModel(apiKey) {
@@ -9,7 +10,7 @@ function createModel(apiKey) {
             baseURL: "https://api.cohere.ai/compatibility/v1"
         }
     })
-    return model
+    return model.bindTools([ readFileTool ])
 }
 
 export default createModel
